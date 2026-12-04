@@ -61,7 +61,7 @@ export default function VoteLogin() {
     } catch { setMsg('Debes permitir la ubicación precisa para registrar tu llegada.') }
     finally { setBusy(false) }
   }
-  return <VotingLayout year={context?.year}>
+  return <VotingLayout electionTitle={`Elecciones del Diaconado ${context?.year || 2026}`}>
     {waitingForRound ? <>
       <div className="voting-clock"><VoteIcon name="clock"/></div>
       <h1 className="waiting-heading">Espera a que se habilite la votación</h1>
