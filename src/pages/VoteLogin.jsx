@@ -9,6 +9,14 @@ export default function VoteLogin() {
   const [cedula, setCedula] = useState(''), [waiting, setWaiting] = useState(false)
   const [msg, setMsg] = useState(''), [busy, setBusy] = useState(false), [enabled, setEnabled] = useState(false)
   const [context, setContext] = useState(null)
+  const [electionTitle, setElectionTitle] = useState(null)
+  useEffect(() => {
+    let active = true
+    supabase.rpc('voting_public_election_title').then(({ data }) => {
+      if (active && typeof data === 'string') setElectionTitle(data)
+    })
+    return () => { active = false }
+  }, [])
   const [waitingForRound, setWaitingForRound] = useState(false)
   useEffect(() => () => clearInterval(timer.current), [])
   function receipt(data) {
@@ -61,7 +69,7 @@ export default function VoteLogin() {
     } catch { setMsg('Debes permitir la ubicación precisa para registrar tu llegada.') }
     finally { setBusy(false) }
   }
-  return <VotingLayout electionTitle={`Elecciones del Diaconado ${context?.year || 2026}`}>
+  return <VotingLayout electionTitle={electionTitle} year={context?.year}>
     {waitingForRound ? <>
       <div className="voting-clock"><VoteIcon name="clock"/></div>
       <h1 className="waiting-heading">Espera a que se habilite la votación</h1>
