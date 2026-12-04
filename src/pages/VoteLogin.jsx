@@ -71,7 +71,7 @@ export default function VoteLogin() {
   }
   return <VotingLayout year={context?.year}>
     {waitingForRound ? <>
-      {electionTitle && <p><strong>{electionTitle}</strong></p>}
+      {electionTitle && <h2 className="waiting-heading">{electionTitle}</h2>}
       <div className="voting-clock"><VoteIcon name="clock"/></div>
       <h1 className="waiting-heading">Espera a que se habilite la votación</h1>
       <p className="waiting-copy">Cuando se anuncie el inicio, toca «Verificar apertura».</p>
@@ -80,7 +80,7 @@ export default function VoteLogin() {
       <button className="secondary" disabled={busy} onClick={() => { setWaitingForRound(false); setCedula(''); setMsg('') }}>Cambiar cédula</button>
     </> : waiting ? <>
       <div className="voting-checks"><div><span className="voting-check"><VoteIcon/></span>Asistencia registrada</div><div><span className={`voting-check${enabled ? '' : ' pending'}`}>{enabled ? <VoteIcon/> : '—'}</span>{enabled ? 'Habilitado para votar' : 'Habilitación pendiente'}</div></div>
-      {electionTitle && <p><strong>{electionTitle}</strong></p>}
+      {electionTitle && <h2 className="waiting-heading">{electionTitle}</h2>}
       <div className="voting-clock"><VoteIcon name="clock"/></div>
       <h1 className="waiting-heading">Esperar votaciones</h1><p className="waiting-copy">{!enabled ? 'Tu habilitación electoral está pendiente.' : msg === messages.location_denied ? 'Comprueba tu ubicación para continuar.' : 'La votación todavía no está abierta.'}</p>
       {msg && <p className={msg === messages.waiting ? 'voting-status' : 'voting-error'} role="status">{msg}</p>}
