@@ -77,7 +77,6 @@ export default function VoteLogin() {
       <p className="waiting-copy">Cuando se anuncie el inicio, toca «Verificar apertura».</p>
       {msg && <p className="voting-error" role="status">{msg}</p>}
       <button className="voting-primary" disabled={busy} onClick={() => submit()}>{busy ? 'Verificando…' : 'Verificar apertura'}</button>
-      <button className="secondary" disabled={busy} onClick={() => { setWaitingForRound(false); setCedula(''); setMsg('') }}>Cambiar cédula</button>
     </> : waiting ? <>
       <div className="voting-checks"><div><span className="voting-check"><VoteIcon/></span>Asistencia registrada</div><div><span className={`voting-check${enabled ? '' : ' pending'}`}>{enabled ? <VoteIcon/> : '—'}</span>{enabled ? 'Habilitado para votar' : 'Habilitación pendiente'}</div></div>
       {electionTitle && <h2 className="waiting-heading">{electionTitle}</h2>}
