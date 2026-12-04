@@ -69,8 +69,9 @@ export default function VoteLogin() {
     } catch { setMsg('Debes permitir la ubicación precisa para registrar tu llegada.') }
     finally { setBusy(false) }
   }
-  return <VotingLayout electionTitle={electionTitle} year={context?.year}>
+  return <VotingLayout year={context?.year}>
     {waitingForRound ? <>
+      {electionTitle && <p><strong>{electionTitle}</strong></p>}
       <div className="voting-clock"><VoteIcon name="clock"/></div>
       <h1 className="waiting-heading">Espera a que se habilite la votación</h1>
       <p className="waiting-copy">Cuando se anuncie el inicio, toca «Verificar apertura».</p>
@@ -79,11 +80,13 @@ export default function VoteLogin() {
       <button className="secondary" disabled={busy} onClick={() => { setWaitingForRound(false); setCedula(''); setMsg('') }}>Cambiar cédula</button>
     </> : waiting ? <>
       <div className="voting-checks"><div><span className="voting-check"><VoteIcon/></span>Asistencia registrada</div><div><span className={`voting-check${enabled ? '' : ' pending'}`}>{enabled ? <VoteIcon/> : '—'}</span>{enabled ? 'Habilitado para votar' : 'Habilitación pendiente'}</div></div>
+      {electionTitle && <p><strong>{electionTitle}</strong></p>}
       <div className="voting-clock"><VoteIcon name="clock"/></div>
       <h1 className="waiting-heading">Esperar votaciones</h1><p className="waiting-copy">{!enabled ? 'Tu habilitación electoral está pendiente.' : msg === messages.location_denied ? 'Comprueba tu ubicación para continuar.' : 'La votación todavía no está abierta.'}</p>
       {msg && <p className={msg === messages.waiting ? 'voting-status' : 'voting-error'} role="status">{msg}</p>}
       <button className="voting-primary" disabled={busy} onClick={() => checkBallot(sessionStorage.getItem('voting_token'))}>Verificar apertura</button>
     </> : <>
+      {electionTitle && <p><strong>{electionTitle}</strong></p>}
       <h1 className="voting-intro">Ingresa para votar</h1>
       <form className="voting-form" onSubmit={submit}><label htmlFor="voter-document">Cédula</label><div className="voting-input"><VoteIcon name="person"/><input id="voter-document" value={cedula} onChange={e => setCedula(e.target.value)} placeholder="Ingresa tu cédula" autoComplete="off" autoCapitalize="characters" required/></div>
         {msg && <p className="voting-error" role="alert">{msg}</p>}

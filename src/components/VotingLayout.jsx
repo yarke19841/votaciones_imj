@@ -7,10 +7,10 @@ export function VoteIcon({ name = 'check', ...props }) {
   </svg>
 }
 
-export default function VotingLayout({ children, year, electionTitle, compact = false, wide = false }) {
+export default function VotingLayout({ children, year, compact = false, wide = false }) {
   return <main className={`voting-stage${wide ? ' voting-stage-wide' : ''}`}>
     <section className={`voting-screen${compact ? ' voting-screen-compact' : ''}`}>
-      <header className="voting-brand"><OfficialLogo className="voting-official-logo"/><div className="voting-brand-name">Ministerio Jezreel</div><p>{electionTitle ?? (year ? `Votaciones ${year}` : 'Votaciones')}</p>
+      <header className="voting-brand"><OfficialLogo className="voting-official-logo"/><div className="voting-brand-name">Ministerio Jezreel</div><p>Votaciones{year ? ` ${year}` : ''}</p>
         <svg className="voting-header-wave" viewBox="0 0 600 55" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q290 88 600 0V55H0Z" fill="#256394"/><path d="M0 14Q290 96 600 8V55H0Z" fill="white"/></svg>
       </header>
       <div className="voting-content">{children}</div>
