@@ -34,6 +34,23 @@ export default function ExistingRoster({ election, onChanged }) {
     } catch (error) { setMsg(error.message) }
     finally { setBusy(false) }
   }
+  async function enableActiveMembers() {
+    if (!election || busy) return
+    const year = election.election_year
+    if (!window.confirm(`¿Habilitar a los miembros activos del padrón para ${year}? Se respetarán las revocaciones y los casos que requieren revisión.`)) return
+    setBusy(true)
+    setMsg('')
+    try {
+      const result = await call('voting_admin_bulk_enable_existing_roster', { p_election_id: election.id })
+      await refresh()
+      await onChanged?.()
+      setMsg(`${result.enabled} nuevas habilitaciones en ${year}. ${result.needs_review} requieren revisión y ${result.revoked} conservan su revocación.`)
+    } catch (error) {
+      setMsg(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
   function download(enabled) {
     const text = rosterCsv(visible.filter(r => r.enabled === enabled))
     const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a')
@@ -49,7 +66,7 @@ export default function ExistingRoster({ election, onChanged }) {
     <label>Buscar por nombre o últimos cuatro caracteres de cédula<input value={search} onChange={e => { setSearch(e.target.value); setMemberId(''); setCedula('') }}/></label>
     <label>Persona del padrón<select value={memberId} onChange={e => { setMemberId(e.target.value); setCedula(''); setMsg('') }} disabled={busy}><option value="">Seleccionar…</option>{visible.map(r => <option key={r.member_id} value={r.member_id}>{r.full_name} · …{r.cedula_last4} · {r.active ? 'activa' : 'inactiva'} · {r.enabled ? 'habilitada' : 'sin habilitar'}{r.needs_review ? ' · requiere revisión' : ''}</option>)}</select></label>
     {selected && <>{selected.needs_review && <p className="notice">Esta persona requiere revisión. Puedes revocar su habilitación anterior{selected.linked_cedula_last4 ? ` (cédula …${selected.linked_cedula_last4})` : ''}; el historial se conserva.</p>}<label>Cédula completa verificada<input autoComplete="off" value={cedula} onChange={e => setCedula(e.target.value)}/></label><div className="actions"><button disabled={busy || !election || !cedula.trim() || !selected.active || selected.needs_review} onClick={() => save(true)}>Habilitar para simulacro y oficial</button><button className="secondary" disabled={busy || !election || !cedula.trim()} onClick={() => save(false)}>Revocar habilitación</button></div></>}
-    <div className="actions"><button className="secondary" disabled={busy} onClick={refresh}>Actualizar padrón</button><button className="secondary" disabled={busy || !election} onClick={() => download(true)}>Exportar habilitados CSV</button><button className="secondary" disabled={busy || !election} onClick={() => download(false)}>Exportar no habilitados CSV</button></div>
+    <div className="actions"><button disabled={busy || !election || !rows.some(row => row.active && !row.enabled && !row.needs_review)} onClick={enableActiveMembers}>Habilitar miembros activos</button><button className="secondary" disabled={busy} onClick={refresh}>Actualizar padrón</button><button className="secondary" disabled={busy || !election} onClick={() => download(true)}>Exportar habilitados CSV</button><button className="secondary" disabled={busy || !election} onClick={() => download(false)}>Exportar no habilitados CSV</button></div>
     {msg && <p role="status" className="notice">{msg}</p>}
     <p className="privacy">Se conservan las personas y sus estados del padrón anterior. Los documentos completos no se muestran en el listado ni en la exportación.</p>
   </article>
