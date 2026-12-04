@@ -25,7 +25,7 @@ export default function VoteBallot() {
       if (error || !data) { setMsg('No se pudo confirmar el envío. Revisa tu conexión y vuelve a intentar.'); return }
       if (data.state !== 'accepted' && data.state !== 'already_voted') { setMsg(votingMessage(data, p)); return }
       const receipt = { year: ballot.year, kind: ballot.round_kind, round_id: ballot.round_id, recorded: true }
-      sessionStorage.setItem('voting_receipt', JSON.stringify(receipt)); sessionStorage.removeItem('voting_token')
+      sessionStorage.setItem('voting_receipt', JSON.stringify(receipt))
       nav('/vote/thanks', { replace: true, state: receipt })
     } catch { setMsg('No se pudo confirmar el envío. Revisa tu conexión y vuelve a intentar.') }
     finally { setBusy(false) }

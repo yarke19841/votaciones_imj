@@ -117,6 +117,9 @@ try {
   await rpc('voting_admin_open_round',[tie.round_id]);
   await actor(); await rpc('voting_enable_person',[election,3,'8-100-003',true]);
   await actor('anon',null);
+  check('revoked prior voter cannot resume in tie',(await rpc('voting_resume_tie',[waiting.token,9,-79])).state==='not_enabled');
+  const resumed=await rpc('voting_resume_tie',[second.token,9,-79]);
+  check('official voter resumes into the new tie ballot',resumed.state==='ready' && resumed.round_id===tie.round_id && resumed.token!==second.token);
   const tieEnter=await rpc('voting_enter',['8-100-003',9,-79]);
   check('enabled nonparticipant can enter the tie',tieEnter.state==='ready');
   check('enabled voter can vote in the tie without recording attendance',(await rpc('voting_submit',[tieEnter.token,[cm],9,-79])).state==='accepted');
