@@ -73,8 +73,8 @@ export default function RegistrationDesk({ admin = false, admission = false, ele
       await rpc(admission ? 'voting_admission_enable' : 'voting_reception_attend', {
         p_election_id: target, p_cedula: lookupDoc.trim(), p_latitude: p.lat, p_longitude: p.lng,
       })
-      setFound({ ...found, enabled: true, attended: !admission })
-    }, admission ? 'Miembro habilitado. Envíalo a Recepción para registrar su llegada.' : 'Llegada registrada. No se ha emitido ningún voto.')
+      setFound({ ...found, enabled: true, attended: true })
+    }, admission ? 'Persona habilitada para votar y llegada registrada.' : 'Llegada registrada. No se ha emitido ningún voto.')
   }
   async function createVerified(event) {
     event.preventDefault()
@@ -85,15 +85,15 @@ export default function RegistrationDesk({ admin = false, admission = false, ele
         p_election_id: target, p_cedula: lookupDoc.trim(), p_full_name: fullName.trim(),
         p_verification: verification.trim(), p_latitude: position.lat, p_longitude: position.lng,
       })
-      setFound({ full_name: fullName.trim(), cedula_last4: lookupDoc.replace(/[^a-z0-9]/gi,'').slice(-4), enabled: true })
+      setFound({ full_name: fullName.trim(), cedula_last4: lookupDoc.replace(/[^a-z0-9]/gi,'').slice(-4), enabled: true, attended: true })
       resetManual()
-    }, 'Alta electoral guardada. Envía a la persona a Recepción para registrar su llegada.')
+    }, 'Registro electoral guardado. Persona habilitada y llegada registrada.')
   }
   const content = <>
     {msg && <p className="notice" role="status">{msg}</p>}
     {!admin && <section className="card"><label>Elección del día<select value={selected} onChange={e => setSelected(e.target.value)} disabled={busy}><option value="">Seleccionar…</option>{elections.map(e => <option key={e.id} value={e.id}>{e.election_year} · {e.title}</option>)}</select></label>{loaded && elections.length === 0 && <p>Tu permiso de registro no está activo hoy. Administración define la fecha y el personal autorizado.</p>}</section>}
     {!admin && <section className="card">
-      <h2>{admission ? 'Validar miembro' : 'Registrar llegada'}</h2>
+      <h2>{admission ? 'Habilitar y registrar llegada' : 'Registrar llegada'}</h2>
       <form onSubmit={search}><label>Cédula de la persona<input required maxLength="40" autoComplete="off" value={lookupDoc} disabled={busy} onChange={e=>{setLookupDoc(e.target.value);setFound(null);setSearched(false);resetManual()}}/></label><button disabled={busy||!canUseDesk||!panel?.round}>Buscar persona</button></form>
       {panel && !panel.round && <p>Administración debe iniciar el ingreso.</p>}
       {searched && !found && (admission ? <div className="quick-person">
@@ -105,7 +105,7 @@ export default function RegistrationDesk({ admin = false, admission = false, ele
             <label>Quién o qué registro confirmó la membresía<input value={verification} onChange={e=>setVerification(e.target.value)} required minLength={5} maxLength={250} disabled={busy}/></label>
             <label className="check"><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)} required disabled={busy}/> Confirmé la cédula y que la persona ya es miembro de la iglesia.</label>
             <div className="actions">
-              <button disabled={busy||!verified||!canUseDesk||!panel?.round}>Crear y habilitar para votar</button>
+              <button disabled={busy||!verified||!canUseDesk||!panel?.round}>Crear, habilitar y marcar llegada</button>
               <button type="button" className="secondary" disabled={busy} onClick={resetManual}>Cancelar</button>
             </div>
           </form>}
@@ -114,7 +114,7 @@ export default function RegistrationDesk({ admin = false, admission = false, ele
       {found && <div className="quick-person">
         <strong>{found.full_name}</strong><p>Cédula …{found.cedula_last4}</p>
         {found.blocked ? <p>Requiere revisión de Administración.</p> : admission
-          ? (found.enabled ? <p>Ya está en el padrón. Puede pasar a Recepción.</p> : <button disabled={busy||!canUseDesk||!panel?.round} onClick={confirmPerson}>Habilitar para votar</button>)
+          ? (found.enabled && found.attended ? <p>Persona habilitada y llegada registrada.</p> : <button disabled={busy||!canUseDesk||!panel?.round} onClick={confirmPerson}>{found.enabled ? 'Registrar llegada' : 'Habilitar y registrar llegada'}</button>)
           : (found.enabled ? <><p>{found.attended?'Llegada registrada':'Sin asistencia en esta jornada'}</p><button disabled={busy||found.attended||!canUseDesk||!panel?.round} onClick={confirmPerson}>Registrar llegada</button></> : <p>No figura en el padrón electoral. Envíalo a Nuevo ingreso para validar su membresía.</p>)}
       </div>}
       <p className="privacy">{admission ? 'Solo se habilitan miembros verificados. Confirma la cédula en persona y usa el equipo dentro del radio de la iglesia.' : 'Recepción confirma la presencia física dentro del radio de la iglesia.'}</p>
