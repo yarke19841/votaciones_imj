@@ -130,3 +130,18 @@
 .reference-winners li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 12px 0; border-bottom: 1px solid #dce4ef; font-size: 16px; overflow-wrap: anywhere; }
 .reference-winners li span { white-space: nowrap; }
 .reference-winners .reference-info { margin-bottom: 0; }
+
+.reference-winners li.reference-winner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.reference-winners .reference-winner-photo {
+  width: 3.5rem;
+  height: 3.5rem;
+  flex: 0 0 3.5rem;
+  border-radius: 0.5rem;
+  object-fit: cover;
+  font-size: 0.625rem;
+  text-align: center;
+}
