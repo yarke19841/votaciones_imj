@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { positionForVoting, votingMessage } from '../lib/voterFlow'
+import { requestVoterAccess, votingMessage } from '../lib/voterFlow'
 import VotingLayout, { VoteIcon } from '../components/VotingLayout'
 
 export default function VoteThanks() {
@@ -14,10 +14,11 @@ export default function VoteThanks() {
     let active = true
     async function resume() {
       try {
-        const position = await positionForVoting()
-        if (!active) return
-        const { data, error } = await supabase.rpc('voting_resume_tie', {
-          p_token: token, p_latitude: position.lat, p_longitude: position.lng,
+        const { data, error, position } = await requestVoterAccess(position => {
+          if (!active) return { data: null }
+          return supabase.rpc('voting_resume_tie', {
+            p_token: token, p_latitude: position.lat, p_longitude: position.lng,
+          })
         })
         if (error) throw error
         if (!active || !data) return
