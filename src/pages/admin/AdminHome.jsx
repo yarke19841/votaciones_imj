@@ -148,7 +148,7 @@ export default function AdminHome() {
   }
   async function showResults(round, propagate = false) {
     try {
-      const rows = await call('voting_admin_results', { p_round_id: round.id })
+      const { rows } = await call('voting_results_read', { p_round_id: round.id })
       const snapshot = await call('voting_admin_snapshot')
       const latestRound = snapshot.rounds?.find(r => r.id === round.id) || round
       setResults({ round: latestRound, rows: classifyResults(rows, latestRound) }); setView('results')
