@@ -67,7 +67,7 @@ export default function RegistrationDesk({ admin = false, admission = false, ele
   }
   async function confirmPerson() {
     await perform(async () => {
-      const p = !admission && target === '1e28849d-55d7-4988-b464-78f3ec9a178b'
+      const p = target === '1e28849d-55d7-4988-b464-78f3ec9a178b'
         ? { lat: null, lng: null }
         : await currentPosition()
       await rpc(admission ? 'voting_admission_enable' : 'voting_reception_attend', {
@@ -80,7 +80,7 @@ export default function RegistrationDesk({ admin = false, admission = false, ele
     event.preventDefault()
     if (!admission || !canUseDesk || !panel?.round || !searched || found || !verified) return
     await perform(async () => {
-      const position = await currentPosition()
+      const position = target === '1e28849d-55d7-4988-b464-78f3ec9a178b' ? { lat: null, lng: null } : await currentPosition()
       await rpc('voting_admission_create_verified', {
         p_election_id: target, p_cedula: lookupDoc.trim(), p_full_name: fullName.trim(),
         p_verification: verification.trim(), p_latitude: position.lat, p_longitude: position.lng,
