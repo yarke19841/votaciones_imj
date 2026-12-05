@@ -24,6 +24,21 @@ export async function positionForVoting(geolocation = globalThis.navigator?.geol
   catch { return { lat: null, lng: null } }
 }
 
+export async function requestVoterAccess(request, geolocation = globalThis.navigator?.geolocation) {
+  const emptyPosition = { lat: null, lng: null }
+  const first = await request(emptyPosition)
+  if (first.error || first.data?.state !== 'location_denied') {
+    return { ...first, position: emptyPosition }
+  }
+
+  const position = await positionForVoting(geolocation)
+  if (position.lat == null || position.lng == null) {
+    return { ...first, position }
+  }
+
+  return { ...await request(position), position }
+}
+
 export const voterMessages = {
   gps_unavailable: 'No se pudo verificar tu ubicación. Permite la ubicación precisa y vuelve a intentar, o consulta a Administración sobre una excepción autorizada.',
   not_found: 'No encontramos esa cédula. Consulta al líder para verificar su registro.',
