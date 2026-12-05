@@ -67,7 +67,9 @@ export default function RegistrationDesk({ admin = false, admission = false, ele
   }
   async function confirmPerson() {
     await perform(async () => {
-      const p = await currentPosition()
+      const p = !admission && target === '1e28849d-55d7-4988-b464-78f3ec9a178b'
+        ? { lat: null, lng: null }
+        : await currentPosition()
       await rpc(admission ? 'voting_admission_enable' : 'voting_reception_attend', {
         p_election_id: target, p_cedula: lookupDoc.trim(), p_latitude: p.lat, p_longitude: p.lng,
       })
