@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { positionForVoting, votingMessage, voterMessages as messages } from '../lib/voterFlow'
+import { requestVoterAccess, votingMessage, voterMessages as messages } from '../lib/voterFlow'
 import VotingLayout, { VoteIcon } from '../components/VotingLayout'
 
 export default function VoteLogin() {
@@ -31,8 +31,7 @@ export default function VoteLogin() {
     if (checking.current || !token) return
     checking.current = true
     try {
-      const p = await positionForVoting()
-      const { data, error } = await supabase.rpc('voting_ballot', { p_token: token, p_latitude: p.lat, p_longitude: p.lng })
+      const { data, error, position: p } = await requestVoterAccess(p => supabase.rpc('voting_ballot', { p_token: token, p_latitude: p.lat, p_longitude: p.lng }))
       if (error || !data) { setMsg('No se pudo consultar la votación. Vuelve a intentar.'); return }
       if (data.state === 'ready') { clearInterval(timer.current); nav('/vote', { state: { ballot: data } }); return }
       if (data.state === 'already_voted') { receipt({ ...context, ...data }); return }
@@ -47,8 +46,7 @@ export default function VoteLogin() {
     if (busy) return
     setBusy(true); setMsg('')
     try {
-      const p = await positionForVoting()
-      const { data, error } = await supabase.rpc('voting_enter', { p_cedula: cedula, p_latitude: p.lat, p_longitude: p.lng })
+      const { data, error, position: p } = await requestVoterAccess(p => supabase.rpc('voting_enter', { p_cedula: cedula, p_latitude: p.lat, p_longitude: p.lng }))
       if (error || !data) { setMsg('No se pudo validar el ingreso. Vuelve a intentar.'); return }
       if (data.reason === 'no_active_round') {
         setWaitingForRound(true)
@@ -89,7 +87,7 @@ export default function VoteLogin() {
       <h1 className="voting-intro">Ingresa para votar</h1>
       <form className="voting-form" onSubmit={submit}><label htmlFor="voter-document">Cédula</label><div className="voting-input"><VoteIcon name="person"/><input id="voter-document" value={cedula} onChange={e => setCedula(e.target.value)} placeholder="Ingresa tu cédula" autoComplete="off" autoCapitalize="characters" required/></div>
         {msg && <p className="voting-error" role="alert">{msg}</p>}
-        <button className="voting-primary" disabled={busy}>{busy ? 'Verificando ubicación…' : 'Continuar'}</button>
+        <button className="voting-primary" disabled={busy}>{busy ? 'Verificando ingreso…' : 'Continuar'}</button>
         <p className="voting-help">Al ingresar se registra tu llegada<br/>y se verifica tu habilitación.</p>
       </form>
     </>}
