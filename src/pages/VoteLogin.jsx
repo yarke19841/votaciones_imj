@@ -76,6 +76,7 @@ export default function VoteLogin() {
       {msg && <p className="voting-error" role="status">{msg}</p>}
       <button className="voting-primary" disabled={busy} onClick={() => submit()}>{busy ? 'Verificando…' : 'Verificar apertura'}</button>
     </> : waiting ? <>
+      {enabled && context?.voter_name && <p className="waiting-copy"><strong>{context.voter_name}</strong></p>}
       <div className="voting-checks"><div><span className="voting-check"><VoteIcon/></span>Asistencia registrada</div><div><span className={`voting-check${enabled ? '' : ' pending'}`}>{enabled ? <VoteIcon/> : '—'}</span>{enabled ? 'Habilitado para votar' : 'Habilitación pendiente'}</div></div>
       {electionTitle && <h2 className="waiting-heading">{electionTitle}</h2>}
       <div className="voting-clock"><VoteIcon name="clock"/></div>
