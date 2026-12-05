@@ -33,7 +33,7 @@ export default function AdminQuickCheckIn({ electionId, rounds, onChanged }) {
   setBusy(true); setMessage('')
   try {
    if (enable) await call('voting_enable_person', { p_election_id: electionId, p_person_id: panel.person.person_id, p_cedula: cedula.trim(), p_enabled: true })
-   else { const p = await currentPosition(); await call('voting_admin_quick_attend', { p_round_id: roundId, p_cedula: cedula.trim(), p_day: day, p_latitude: p.lat, p_longitude: p.lng }) }
+   else { const p = electionId === '1e28849d-55d7-4988-b464-78f3ec9a178b' ? { lat: null, lng: null } : await currentPosition(); await call('voting_admin_quick_attend', { p_round_id: roundId, p_cedula: cedula.trim(), p_day: day, p_latitude: p.lat, p_longitude: p.lng }) }
    const data = await call('voting_admin_quick_lookup', { p_round_id: roundId, p_cedula: cedula.trim(), p_day: day })
    setPanel(data); setMessage(enable ? 'Habilitación electoral guardada. La asistencia se registra por separado.' : 'Asistencia registrada. No se ha emitido ningún voto.'); await onChanged()
   } catch (e) { setMessage(e.message) } finally { setBusy(false) }
